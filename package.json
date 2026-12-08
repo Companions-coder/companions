@@ -1,0 +1,26 @@
+{
+  "name": "spider-companion",
+  "productName": "Spider Companion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An animated Windows desktop companion with optional harness plugins.",
+  "main": "app/main.mjs",
+  "scripts": {
+    "build": "esbuild app/renderer/overlay.js --bundle --format=esm --outdir=build --log-level=warning",
+    "start": "npm run build && electron .",
+    "attach": "node tools/attach.mjs",
+    "test": "node --test",
+    "package:win": "npm run build && node tools/package-app.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.6.1",
+    "esbuild": "^0.28.1",
+    "gsap": "^3.15.1",
+    "three": "0.187.0"
+  },
+  "dependencies": {
+    "koffi": "^3.4.1"
+  }
+}

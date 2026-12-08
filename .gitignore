@@ -1,0 +1,9 @@
+node_modules/
+build/
+dist/
+__pycache__/
+npm-debug.log*
+.codex/hooks.json
+.claude/settings.local.json
+.opencode/plugins/spider-companion.js
+.omp/extensions/spider-companion.js

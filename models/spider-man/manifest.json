@@ -1,0 +1,87 @@
+{
+  "category": "Spider-Man",
+  "defaultModel": "classic",
+  "models": [
+    {
+      "id": "classic",
+      "name": "Classic",
+      "file": "classic.glb"
+    },
+    {
+      "id": "miles",
+      "name": "Miles Morales",
+      "file": "miles.glb"
+    },
+    {
+      "id": "gwen",
+      "name": "Spider-Gwen",
+      "file": "gwen.glb"
+    },
+    {
+      "id": "noir",
+      "name": "Noir",
+      "file": "noir.glb"
+    },
+    {
+      "id": "2099",
+      "name": "2099",
+      "file": "2099.glb"
+    }
+  ],
+  "animations": {
+    "idle": {
+      "loop": true
+    },
+    "perched": {
+      "loop": true
+    },
+    "hanging": {
+      "loop": true
+    },
+    "lounging": {
+      "loop": true
+    },
+    "walking": {
+      "loop": true
+    },
+    "swinging": {
+      "loop": false
+    },
+    "working": {
+      "loop": true
+    },
+    "typing": {
+      "loop": true
+    },
+    "checking": {
+      "loop": true
+    },
+    "browsing": {
+      "loop": true
+    },
+    "researching": {
+      "loop": true
+    },
+    "needs_input": {
+      "loop": true
+    },
+    "redirected": {
+      "loop": false
+    },
+    "redirected_free": {
+      "loop": false
+    },
+    "stopped": {
+      "loop": false
+    },
+    "stopped_laptop": {
+      "loop": false
+    },
+    "finished": {
+      "loop": false
+    },
+    "settled": {
+      "loop": false
+    }
+  }
+}
