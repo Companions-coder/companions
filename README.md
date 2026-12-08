@@ -29,7 +29,7 @@ If you use your harness's package installer, the bundle is a local OpenCode plug
 
 Click Spidey or right-click the tray icon to open the same controls. **Say hello**, **Follow cursor**, and **Rest by the taskbar** work with or without a harness. Choose the main character, allowed worker characters, placement, and visibility limit from this menu. In **Active runs**, pick a running chat or worker to show its activity on the main character. **Follow automatically** restores automatic selection. **Alt+Shift+Space** and a double-click on the tray icon toggle visibility. Transparent areas and worker characters let clicks pass through.
 
-In **Window edge** mode, the cast follows the active window and perches on its top edge. When that edge has too little room, the characters sit by the taskbar. In **Follow cursor** mode, they follow the cursor between displays.
+In **Follow cursor** mode, idle Spidey walks toward the mouse, slows as he gets close, and stops when the mouse reaches him. After a few quiet seconds, he heads to the taskbar to rest. While a connected harness is working, he perches where the current activity is easy to see. In **Window edge** mode, the cast perches on the active window’s top edge when there’s enough room.
 
 Spidey types for edits, checks commands, browses, and reads. When an adapter receives a native request for input, Spidey raises a hand. Parallel runs and reported workers use additional characters up to the chosen visibility limit. The plugin keeps prompts, credentials, tool arguments, results, and transcripts inside the harness.
 

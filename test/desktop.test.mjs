@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { foregroundDisplay, perch } from "../app/desktop.mjs";
+import { foregroundDisplay, perch, stepFollower } from "../app/desktop.mjs";
 
 test("a window spanning two monitors uses its largest physical intersection before scaling", () => {
   const left = { id: 1, bounds: { x: -1600, y: 0, width: 1600, height: 900 } };
@@ -67,6 +67,24 @@ test("following a cursor places the cast inside its work area without covering t
       assert.ok(pointer.x < x || pointer.x >= right);
     }
   }
+});
+
+test("the follower keeps its side across the screen center until it runs out of room", () => {
+  const area = { x: 0, y: 0, width: 1200, height: 800 };
+  const place = pointer => perch({ area, pointer, mode: "follow", count: 1, followSide: "right" });
+  assert.equal(place({ x: 590, y: 400 }).side, "right");
+  assert.equal(place({ x: 625, y: 400 }).side, "right");
+  assert.equal(place({ x: 1190, y: 400 }).side, "left");
+});
+
+test("the follower walks in bounded steps and settles without moving for small cursor shifts", () => {
+  const start = { x: 50, y: 300 };
+  assert.equal(stepFollower(start, { x: 58, y: 300 }, .032, false).pace, 0);
+  const far = stepFollower(start, { x: 700, y: 300 }, 1, false);
+  assert.ok(far.x > 50 && far.x < 80, "a delayed tick cannot teleport the character");
+  const close = stepFollower(start, { x: 65, y: 300 }, .032, true);
+  assert.ok(close.pace < far.pace);
+  assert.equal(stepFollower(start, { x: 51, y: 300 }, .032, true).pace, 0);
 });
 
 test("window perches line up with the visible edge and fall back if the cast cannot fit", () => {

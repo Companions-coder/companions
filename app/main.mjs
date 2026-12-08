@@ -6,7 +6,7 @@ import bridge from "../hooks/bridge.cjs";
 import renderer from "../hooks/renderer.cjs";
 import { ActivityObserver } from "./activity.mjs";
 import { Cast } from "./cast.mjs";
-import { foregroundDisplay, observeForeground, perch } from "./desktop.mjs";
+import { foregroundDisplay, observeForeground, perch, stepFollower } from "./desktop.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const origin = "spider://companion";
@@ -29,9 +29,10 @@ const activity = new ActivityObserver(inbox);
 const actors = new Map();
 const cast = new Cast();
 const shortcut = "Alt+Shift+Space";
+const restDelay = 6500;
 
 let standalone = process.env.SPIDER_COMPANION_MANAGED !== "1";
-let preferences = { model: manifest.defaultModel, workerModels: [...modelIds], limit: 3, placement: "auto", visible: true };
+let preferences = { model: manifest.defaultModel, workerModels: [...modelIds], limit: 3, placement: "follow", visible: true };
 let settingsFile;
 let tray;
 let foreground = () => null;
@@ -47,7 +48,7 @@ let forcePosition = false;
 let quitting = false;
 let clientsLeftAt;
 let greetUntil = 0;
-let followedAt = 0;
+let menuOpenedAt = -Infinity;
 
 protocol.registerSchemesAsPrivileged([
   { scheme: "spider", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
@@ -87,11 +88,10 @@ function setActorHover(actor, hovered) {
   actor.win.setIgnoreMouseEvents(!hovered);
 }
 
-function updateHitTest() {
+function updateHitTest(pointer) {
   const actor = actors.get("lead");
   if (!actor?.ready || !preferences.visible) return;
   const bounds = actor.win.getContentBounds();
-  const pointer = screen.getCursorScreenPoint();
   const x = pointer.x - bounds.x;
   const y = pointer.y - bounds.y;
   const inside = x >= 0 && x < bounds.width && y >= 0 && y < bounds.height;
@@ -135,30 +135,23 @@ function createActor(slot, position, size) {
   return actor;
 }
 
-function choosePerch(count) {
+function choosePerch(count, following) {
   const pointer = screen.getCursorScreenPoint();
-  const following = preferences.placement === "follow";
-  const { display, foreground: front } = following ? { display: screen.getDisplayNearestPoint(pointer) }
-    : foregroundDisplay(screen, foreground(), pointer);
-  const candidate = perch({ area: display.workArea, foreground: front, pointer, mode: preferences.placement, count });
+  if (following) {
+    const display = screen.getDisplayNearestPoint(pointer);
+    const follow = actors.get("lead")?.follow;
+    const candidate = perch({ area: display.workArea, pointer, mode: "follow", count, followSide: follow?.side });
+    return { ...candidate, display: display.id, anchor: follow?.resting ? "desktop" : "roaming" };
+  }
+  const { display, foreground: front } = foregroundDisplay(screen, foreground(), pointer);
+  const mode = preferences.placement === "follow" ? "auto" : preferences.placement;
+  const candidate = perch({ area: display.workArea, foreground: front, pointer, mode, count });
   const key = JSON.stringify(candidate);
   if (!currentPerch || currentPerch.display !== display.id || !layoutKey || forcePosition || currentPerch.positions.length !== count) {
     currentPerch = { ...candidate, display: display.id };
     layoutKey = key;
     forcePosition = false;
     pendingPerch = null;
-    if (following) followedAt = Date.now();
-  } else if (following) {
-    const [old] = currentPerch.positions;
-    const [next] = candidate.positions;
-    const lead = actors.get("lead");
-    const now = Date.now();
-    if (!lead?.pointerInside && now >= greetUntil && now - followedAt >= 900 &&
-        Math.hypot(next.x - old.x, next.y - old.y) >= 40) {
-      currentPerch = { ...candidate, display: display.id };
-      layoutKey = key;
-      followedAt = now;
-    }
   } else if (key === layoutKey) {
     pendingPerch = null;
   } else if (key !== pendingPerch) {
@@ -170,6 +163,47 @@ function choosePerch(count) {
     pendingPerch = null;
   }
   return currentPerch;
+}
+
+function followCursor(pointer, now) {
+  const actor = actors.get("lead");
+  const follow = actor?.follow;
+  if (!follow || !actor.ready || !preferences.visible) return;
+  const display = screen.getDisplayNearestPoint(pointer);
+  const place = perch({ area: display.workArea, pointer, mode: "follow", count: 1, followSide: follow.side });
+  follow.side = place.side;
+  if (Math.hypot(pointer.x - follow.lastPointer.x, pointer.y - follow.lastPointer.y) >= 9) {
+    follow.lastPointer = pointer;
+    follow.movedAt = now;
+  }
+
+  const [nearPointer] = place.positions;
+  const parking = now - follow.movedAt >= restDelay;
+  const area = display.workArea;
+  const parkingX = Math.max(area.x, Math.min(follow.position.x, area.x + area.width - place.size.width));
+  const target = parking ? { x: parkingX, y: area.y + area.height - place.size.height }
+    : nearPointer;
+  const elapsed = (now - follow.steppedAt) / 1000;
+  follow.steppedAt = now;
+  const nearBody = actor.hovered || (actor.pointerInside && !follow.motion?.pace) || now - menuOpenedAt < 1500;
+  const changedDisplay = actor.display !== display.id;
+  const next = changedDisplay ? { ...nearPointer, pace: 0 }
+    : nearBody || Date.now() < greetUntil ? { ...follow.position, pace: 0 }
+    : stepFollower(follow.position, target, elapsed, follow.motion?.pace > 0);
+  const facing = Math.sign(next.x - follow.position.x) || Math.sign(pointer.x - next.x - place.size.width / 2);
+  follow.resting = parking && !changedDisplay && Math.abs(target.y - next.y) <= 10;
+  follow.position = next;
+  const bounds = { x: Math.round(next.x), y: Math.round(next.y), ...place.size };
+  if (Object.keys(bounds).some(key => actor.target[key] !== bounds[key])) {
+    actor.win.setBounds(bounds);
+    actor.target = bounds;
+  }
+  actor.display = display.id;
+  const motion = { pace: next.pace, facing: facing || 1 };
+  if (motion.pace !== follow.motion?.pace || motion.facing !== follow.motion?.facing) {
+    follow.motion = motion;
+    actor.win.webContents.send("actor:follow", motion);
+  }
 }
 
 function moveActor(actor, next, size, display) {
@@ -215,7 +249,8 @@ function synchronize() {
   const work = activity.snapshot();
   currentWork = work;
   const lineup = cast.lineup(work, preferences);
-  const place = choosePerch(lineup.length);
+  const following = preferences.placement === "follow" && !lineup[0].session && lineup.length === 1;
+  const place = choosePerch(lineup.length, following);
   const slots = new Set(lineup.map(entry => entry.slot));
   for (const [slot, actor] of actors) {
     if (slots.has(slot)) continue;
@@ -245,7 +280,20 @@ function synchronize() {
       actor.data = data;
       if (actor.ready) actor.win.webContents.send("actor:state", data);
     }
-    moveActor(actor, place.positions[index], place.size, place.display);
+    if (following && preferences.visible) {
+      if (!actor.follow) {
+        clearInterval(actor.travel);
+        const { x, y } = actor.win.getBounds();
+        const now = performance.now();
+        actor.follow = { position: { x, y }, lastPointer: screen.getCursorScreenPoint(), movedAt: now, steppedAt: now };
+      }
+    } else {
+      if (actor.follow) {
+        actor.follow = null;
+        if (actor.ready) actor.win.webContents.send("actor:follow", null);
+      }
+      if (!following) moveActor(actor, place.positions[index], place.size, place.display);
+    }
   }
   const count = work.filter(item => item.busy).length;
   const tooltip = count ? `Spider Companion · ${count} active` : "Spider Companion";
@@ -263,6 +311,7 @@ function showRun(key) {
 }
 
 function showMenu() {
+  menuOpenedAt = performance.now();
   const runs = currentWork.filter(item => item.busy);
   tray.popUpContextMenu(Menu.buildFromTemplate([
     { label: "Say hello", enabled: actors.get("lead")?.data?.phase === "idle", click: () => {
@@ -362,8 +411,15 @@ if ((!standalone && !renderer.hasRendererClients(inbox)) || !app.requestSingleIn
     tray.on("double-click", toggle);
     tray.on("right-click", showMenu);
     globalShortcut.register(shortcut, toggle);
-    screen.on("display-metrics-changed", () => { forcePosition = true; });
-    hitTestTimer = setInterval(updateHitTest, 45);
+    for (const event of ["display-added", "display-removed", "display-metrics-changed"]) {
+      screen.on(event, () => { forcePosition = true; });
+    }
+    hitTestTimer = setInterval(() => {
+      if (!preferences.visible) return;
+      const pointer = screen.getCursorScreenPoint();
+      updateHitTest(pointer);
+      followCursor(pointer, performance.now());
+    }, 32);
     timer = setInterval(() => {
       try { activity.poll(); } catch (error) { console.warn(error.message); }
       if (standalone || renderer.hasRendererClients(inbox)) clientsLeftAt = undefined;

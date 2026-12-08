@@ -50,6 +50,7 @@ let animationSettings;
 let assetRequest = 0;
 let loadingId;
 let travel;
+let followMotion;
 let lastWork;
 let stageY = 0;
 let supportOffset = 0;
@@ -152,6 +153,7 @@ function present() {
   let animation = phase;
   if (phase === "idle") {
     if (desired.greet) animation = "needs_input";
+    else if (followMotion?.pace) animation = "walking";
     else if (anchor === "ceiling") animation = "hanging";
     else if (anchor === "window") animation = "perched";
     else animation = anchor === "roaming" ? "idle" : "lounging";
@@ -165,6 +167,7 @@ function present() {
   stageY = animation === "lounging" ? .15 : anchor === "ceiling" && animation !== "hanging" ? -.04 : 0;
   stage.position.set(animation === "lounging" ? -.06 : 0, stageY + supportOffset, 0);
   play(animation);
+  if (animation === "walking" && followMotion) current?.setEffectiveTimeScale(.48 + followMotion.pace * .95);
 }
 
 async function loadModel(id) {
@@ -234,6 +237,17 @@ window.actor.onTravel(({ duration, direction, swing }) => {
     duration: seconds * .20, ease: "power2.out" }, 0)
     .to(stage.rotation, { y: 0, z: 0, duration: seconds * .28, ease: "sine.inOut" }, seconds * .72);
   travel = { timeline, animation, direction, duration };
+  present();
+});
+
+window.actor.onFollow(motion => {
+  if (travel && motion) {
+    travel.timeline.kill();
+    travel = null;
+    stage.rotation.set(0, 0, 0);
+  }
+  if (!motion) stage.rotation.y = 0;
+  followMotion = motion;
   present();
 });
 
@@ -317,6 +331,11 @@ function frame(time) {
   lastFrame = time;
   mixer?.update(delta);
   alignWithWindow(delta);
+  if (followMotion && desired?.phase === "idle" && !travel) {
+    const animation = canvas.dataset.animation;
+    const rotation = animation === "walking" ? 1.08 : animation === "idle" ? .31 : 0;
+    stage.rotation.y = THREE.MathUtils.damp(stage.rotation.y, rotation * followMotion.facing, 13, delta);
+  }
   drawWeb();
   renderer.render(scene, camera);
   if (pointer) readHover();

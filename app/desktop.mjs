@@ -60,7 +60,7 @@ export function foregroundDisplay(screen, physicalWindow, pointer) {
   return { display: screen.getDisplayNearestPoint(pointer), foreground: null };
 }
 
-export function perch({ area, foreground, pointer, mode, count }) {
+export function perch({ area, foreground, pointer, mode, count, followSide }) {
   const gap = 4;
   const width = Math.min(136, Math.floor((area.width - 12 - (count - 1) * gap) / count));
   const height = Math.min(154, area.height);
@@ -71,13 +71,19 @@ export function perch({ area, foreground, pointer, mode, count }) {
   const right = area.x + area.width - 6;
   const bottom = area.y + area.height;
   if (mode === "follow") {
-    const onRight = pointer.x - left < right - pointer.x;
+    const roomOnLeft = pointer.x - left;
+    const roomOnRight = right - pointer.x;
+    const required = 38 + footprint;
+    const side = followSide === "left" && roomOnLeft >= required ? "left"
+      : followSide === "right" && roomOnRight >= required ? "right"
+      : roomOnLeft > roomOnRight ? "left" : "right";
+    const onRight = side === "right";
     const lead = onRight ? pointer.x + 38 : pointer.x - 38 - width;
     const x = onRight ? Math.min(right - footprint, Math.max(left, lead))
       : Math.min(right - width, Math.max(left + footprint - width, lead));
     const y = Math.max(area.y, Math.min(bottom - height, pointer.y - height * .54));
     return {
-      anchor: "roaming", edge: null, size: { width, height },
+      anchor: "roaming", edge: null, side, size: { width, height },
       positions: Array.from({ length: count }, (_, index) => ({
         x: Math.round(x + index * (onRight ? step : -step)), y: Math.round(y),
       })),
@@ -97,5 +103,19 @@ export function perch({ area, foreground, pointer, mode, count }) {
     positions: Array.from({ length: count }, (_, index) => ({
       x: Math.round(start + index * (useLeft ? step : -step)), y: Math.round(y),
     })),
+  };
+}
+
+export function stepFollower(position, target, elapsed, walking) {
+  const dx = target.x - position.x;
+  const dy = target.y - position.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance <= (walking ? 2 : 10)) return { ...position, pace: 0 };
+  const speed = Math.min(420, Math.max(29, distance * 5));
+  const step = Math.min(distance, speed * Math.min(elapsed, .065));
+  return {
+    x: position.x + dx * step / distance,
+    y: position.y + dy * step / distance,
+    pace: Math.round(speed / 30) / 14,
   };
 }
