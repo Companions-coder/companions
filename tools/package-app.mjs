@@ -26,7 +26,7 @@ const [runtime] = await packager({
   electronZipDir,
   overwrite: true,
   asar: false,
-  ignore: [/^\/(?:dist|test|\.git|\.codex|\.claude|\.opencode)(?:\/|$)/,
+  ignore: [/^\/(?:dist|test|references|\.git|\.codex|\.claude|\.opencode)(?:\/|$)/,
     /^\/\.omp(?:\/|$)/, /^\/tools\/(?!attach\.mjs$)/, /\/authoring(?:\/|$)/, /\/actions\.mp4$/],
 });
 const pathToRuntime = "./" + path.basename(runtime) + "/resources/app/";
