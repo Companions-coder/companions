@@ -4,16 +4,16 @@ import { Cast } from "../app/cast.mjs";
 import { ActivityObserver } from "../app/activity.mjs";
 import bridge from "../hooks/bridge.cjs";
 
-const models = ["classic", "miles", "gwen", "noir", "2099"];
+const models = ["classic", "miles", "gwen"];
 const defaults = { model: "classic", workerModels: models, limit: 3 };
 const run = (key, options) => ({ key, busy: true, ...options });
 
 test("the cast honors the limit and the chosen worker variants", () => {
   const cast = new Cast();
   const work = [run("parent"), run("first", { parent: "parent" }), run("second"), run("third")];
-  const lineup = cast.lineup(work, { ...defaults, workerModels: ["classic", "gwen", "2099"] });
+  const lineup = cast.lineup(work, { ...defaults, workerModels: ["classic", "gwen", "miles"] });
   assert.deepEqual(lineup.map(entry => [entry.session.key, entry.model]), [
-    ["parent", "classic"], ["first", "gwen"], ["second", "2099"],
+    ["parent", "classic"], ["first", "gwen"], ["second", "miles"],
   ]);
   assert.deepEqual(cast.lineup(work, { ...defaults, workerModels: [] }).map(entry => entry.model), ["classic"]);
 });

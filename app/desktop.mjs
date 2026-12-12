@@ -1,5 +1,31 @@
 import koffi from "koffi";
 
+export function observeTaskbars(screen) {
+  if (process.platform !== "win32") return () => [];
+  try {
+    const user = koffi.load("user32.dll");
+    const rectType = koffi.struct({ left: "int32", top: "int32", right: "int32", bottom: "int32" });
+    const find = user.func("__stdcall", "FindWindowExW", "void *", ["void *", "void *", "str16", "str16"]);
+    const visible = user.func("__stdcall", "IsWindowVisible", "int32", ["void *"]);
+    const getRect = user.func("__stdcall", "GetWindowRect", "int32", ["void *", koffi.out(koffi.pointer(rectType))]);
+    return () => {
+      const taskbars = [];
+      for (const name of ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"]) {
+        for (let window = find(null, null, name, null); window; window = find(null, window, name, null)) {
+          const rect = {};
+          if (!visible(window) || !getRect(window, rect)) continue;
+          taskbars.push(screen.screenToDipRect(null, {
+            x: rect.left, y: rect.top, width: rect.right - rect.left, height: rect.bottom - rect.top,
+          }));
+        }
+      }
+      return taskbars;
+    };
+  } catch {
+    return () => [];
+  }
+}
+
 export function observeForeground() {
   if (process.platform !== "win32") return () => null;
   try {
@@ -7,6 +33,7 @@ export function observeForeground() {
     const rectType = koffi.struct({ left: "int32", top: "int32", right: "int32", bottom: "int32" });
     const foreground = user.func("__stdcall", "GetForegroundWindow", "void *", []);
     const windowRect = user.func("__stdcall", "GetWindowRect", "int32", ["void *", koffi.out(koffi.pointer(rectType))]);
+    const visible = user.func("__stdcall", "IsWindowVisible", "int32", ["void *"]);
     const minimized = user.func("__stdcall", "IsIconic", "int32", ["void *"]);
     const rectSize = koffi.sizeof(rectType);
     let frameBounds;
@@ -15,16 +42,23 @@ export function observeForeground() {
       frameBounds = desktop.func("__stdcall", "DwmGetWindowAttribute", "int32",
         ["void *", "uint32", koffi.out(koffi.pointer(rectType)), "uint32"]);
     } catch {}
-    return () => {
-      const handle = foreground();
-      if (!handle || minimized(handle)) return null;
+    function read(handle) {
+      if (!handle || !visible(handle) || minimized(handle)) return null;
       const bounds = {};
       // DWMWA_EXTENDED_FRAME_BOUNDS uses physical pixels and excludes resize borders.
       if (frameBounds?.(handle, 9, bounds, rectSize) !== 0 && !windowRect(handle, bounds)) return null;
       return {
         x: bounds.left, y: bounds.top, width: bounds.right - bounds.left, height: bounds.bottom - bounds.top,
       };
+    }
+    const observe = () => read(foreground());
+    // Keep a manually chosen seat attached to its original native window,
+    // even if another app receives focus while the companion is in flight.
+    observe.capture = () => {
+      const handle = foreground();
+      return () => read(handle);
     };
+    return observe;
   } catch {
     return () => null;
   }

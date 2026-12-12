@@ -4,10 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' blob:; object-src 'none'">
-  <title>Spider Companion Character</title>
+  <title>Companions</title>
   <style>
     html, body { width: 100%; height: 100%; margin: 0; background: transparent; overflow: hidden; user-select: none; }
     canvas { display: block; width: 100%; height: 100%; }
+    #silk { position: absolute; inset: 0; pointer-events: none; }
+    #silk[hidden] { display: none; }
+    #view { position: absolute; inset: 0 auto auto 0; }
     #cue { position: absolute; display: none; inset: 12px 14px auto auto; min-width: 18px; height: 22px; padding-inline: 4px;
       border-radius: 22px; background: #fbcc78; color: #2d2322; font: 700 15px/22px system-ui; text-align: center; }
     #cue[data-visible] { display: block; }
@@ -19,10 +22,11 @@
   </style>
 </head>
 <body>
-  <canvas id="view" aria-label="Spider Companion"></canvas>
+  <canvas id="silk" aria-hidden="true" hidden></canvas>
+  <canvas id="view" aria-label="Companion"></canvas>
   <span id="cue" title="The harness needs your input">!</span>
   <span id="connection" role="status" hidden>Disconnected</span>
-  <span id="fallback" hidden>3D unavailable</span>
+  <span id="fallback" role="status" hidden>Companion unavailable</span>
   <script type="module" src="/build/overlay.js"></script>
 </body>
 </html>
