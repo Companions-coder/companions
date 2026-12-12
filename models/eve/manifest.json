@@ -1,0 +1,25 @@
+{
+  "id": "eve",
+  "name": "EVE",
+  "file": "eve.glb",
+  "animations": {
+    "idle": { "loop": true },
+    "glide": { "loop": true },
+    "scan": { "label": "Life scan", "loop": false },
+    "space_twirl": { "label": "Space twirl", "loop": false, "wide": true },
+    "sitting": { "loop": true },
+    "dance": { "loop": false, "wide": true },
+    "look_around": { "label": "Look around", "loop": false },
+    "curious": { "label": "Curious tilt", "loop": false },
+    "thinking": { "label": "Think", "loop": false },
+    "happy": { "label": "Happy", "loop": false, "wide": true },
+    "excited": { "label": "Excited", "loop": false, "wide": true },
+    "wave": { "label": "Wave", "loop": false, "wide": true },
+    "nod": { "label": "Nod", "loop": false },
+    "shake": { "label": "Shake head", "loop": false },
+    "shy": { "label": "Shy", "loop": false },
+    "sleep_enter": { "loop": false, "next": "sleep" },
+    "sleep": { "loop": true },
+    "wake": { "loop": false }
+  }
+}

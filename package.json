@@ -1,17 +1,26 @@
 {
-  "name": "spider-companion",
-  "productName": "Spider Companion",
+  "name": "companions",
+  "productName": "Companions",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Companions-coder/Fine-3D-Helper.git"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "type": "module",
-  "description": "An animated Windows desktop companion with optional harness plugins.",
-  "main": "app/main.mjs",
+  "description": "An offline 3D desktop companion for Windows with ten animated models and optional coding assistant integrations.",
+  "main": "app/companions.mjs",
   "scripts": {
     "build": "esbuild app/renderer/overlay.js --bundle --format=esm --outdir=build --log-level=warning",
     "start": "npm run build && electron .",
     "attach": "node tools/attach.mjs",
     "test": "node --test",
-    "package:win": "npm run build && node tools/package-app.mjs"
+    "package:win": "npm run build && node tools/package-app.mjs",
+    "package:win:plugin": "npm run build && node tools/package-app.mjs --plugin"
   },
   "devDependencies": {
     "@electron/packager": "20.3.1",

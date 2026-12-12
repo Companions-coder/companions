@@ -1,42 +1,79 @@
 {
   "category": "Spider-Man",
   "defaultModel": "classic",
+  "walkSpeed": 50.04,
   "models": [
     {
       "id": "classic",
       "name": "Classic",
-      "file": "classic.glb"
+      "file": "classic.glb",
+      "signature": "Web shooter",
+      "trick": "Spider landing"
     },
     {
       "id": "miles",
       "name": "Miles Morales",
-      "file": "miles.glb"
+      "file": "miles.glb",
+      "signature": "Side kick",
+      "trick": "Backflip"
     },
     {
       "id": "gwen",
       "name": "Spider-Gwen",
-      "file": "gwen.glb"
-    },
-    {
-      "id": "noir",
-      "name": "Noir",
-      "file": "noir.glb"
-    },
-    {
-      "id": "2099",
-      "name": "2099",
-      "file": "2099.glb"
+      "file": "gwen.glb",
+      "signature": "Ballet spin",
+      "trick": "Split leap"
     }
   ],
   "animations": {
     "idle": {
       "loop": true
     },
+    "land": {
+      "loop": false
+    },
+    "trick": {
+      "loop": false,
+      "label": "Acrobatics",
+      "airborne": true
+    },
+    "wave": {
+      "loop": false,
+      "label": "Wave"
+    },
+    "signature": {
+      "loop": false,
+      "label": "Signature move",
+      "airborne": true
+    },
+    "sleep_enter": {
+      "loop": false,
+      "airborne": true,
+      "next": "sleep"
+    },
+    "sleep": {
+      "loop": true,
+      "airborne": true
+    },
+    "wake": {
+      "loop": false,
+      "airborne": true
+    },
     "perched": {
       "loop": true
     },
+    "hang_enter": {
+      "loop": false,
+      "airborne": true,
+      "next": "hanging"
+    },
+    "hang_exit": {
+      "loop": false,
+      "airborne": true
+    },
     "hanging": {
-      "loop": true
+      "loop": true,
+      "airborne": true
     },
     "lounging": {
       "loop": true
@@ -44,8 +81,25 @@
     "walking": {
       "loop": true
     },
-    "swinging": {
+    "sit_down": {
+      "loop": false,
+      "transition": true,
+      "seated": true
+    },
+    "stand_up": {
+      "loop": false,
+      "transition": true
+    },
+    "sitting": {
+      "loop": true,
+      "seated": true
+    },
+    "dance": {
       "loop": false
+    },
+    "swinging": {
+      "loop": false,
+      "airborne": true
     },
     "working": {
       "loop": true

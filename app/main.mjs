@@ -28,7 +28,7 @@ const inbox = bridge.inbox();
 const activity = new ActivityObserver(inbox);
 const actors = new Map();
 const cast = new Cast();
-const shortcut = "Alt+Shift+Space";
+const shortcut = "Ctrl+Alt+Shift+Space";
 const restDelay = 6500;
 
 let standalone = process.env.SPIDER_COMPANION_MANAGED !== "1";
@@ -326,7 +326,8 @@ function showMenu() {
       updatePreferences({ placement: "bottom", visible: true });
     } },
     { type: "separator" },
-    { label: preferences.visible ? "Hide characters" : "Show characters", click: toggle, accelerator: shortcut },
+    { label: preferences.visible ? "Hide characters" : "Show characters", click: toggle,
+      accelerator: globalShortcut.isRegistered(shortcut) ? shortcut : undefined },
     { label: "Active runs", enabled: runs.length > 0, submenu: [
       { label: "Follow automatically", type: "radio", checked: !runs.some(item => item.key === cast.selected),
         click: () => showRun() },
@@ -406,11 +407,13 @@ if ((!standalone && !renderer.hasRendererClients(inbox)) || !app.requestSingleIn
         : new Response("Unavailable", { status: 404 });
     });
     foreground = observeForeground();
-    tray = new Tray(nativeImage.createFromPath(path.join(modelDir, "preview.png"))
-      .crop({ x: 173, y: 181, width: 65, height: 65 }).resize({ width: 24, height: 24 }));
+    tray = new Tray(nativeImage.createFromPath(path.join(modelDir, "tray.png"))
+      .resize({ width: 24, height: 24 }));
     tray.on("double-click", toggle);
     tray.on("right-click", showMenu);
-    globalShortcut.register(shortcut, toggle);
+    if (!globalShortcut.register(shortcut, toggle)) {
+      console.warn("Visibility shortcut unavailable. Double-click the Spider Companion tray icon.");
+    }
     for (const event of ["display-added", "display-removed", "display-metrics-changed"]) {
       screen.on(event, () => { forcePosition = true; });
     }
