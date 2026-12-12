@@ -1,6 +1,6 @@
-# Companions · 3D desktop companion for Windows
+# Desktop Companions
 
-Choose an animated character to keep you company on your desktop. Let EVE glide after your cursor, watch WALL·E patrol the taskbar, or leave Baby Groot napping beside your work. Companions runs locally without a sign-in.
+Choose a 3D character to keep you company on your Windows desktop. Let EVE glide after your cursor, watch WALL·E patrol the taskbar, or leave Baby Groot napping beside your work. Companions runs locally without a sign-in.
 
 ![The ten desktop models, from EVE and WALL·E to the three Spider-Man suits](docs/companions.png)
 
@@ -11,8 +11,8 @@ Choose an animated character to keep you company on your desktop. Let EVE glide 
 Use **64-bit Windows**, **Node.js 22.12 or later** and npm. The animated models are included. Blender is only needed to edit or rebuild them.
 
 ```powershell
-git clone https://github.com/Companions-coder/Fine-3D-Helper.git
-cd Fine-3D-Helper
+git clone https://github.com/Companions-coder/Desktop-Companions.git
+cd Desktop-Companions
 npm ci
 npm start
 ```

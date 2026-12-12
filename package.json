@@ -6,7 +6,7 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Companions-coder/Fine-3D-Helper.git"
+    "url": "git+https://github.com/Companions-coder/Desktop-Companions.git"
   },
   "engines": {
     "node": ">=22.12.0"
