@@ -17,7 +17,7 @@ These credits identify the works that inspired the models. They do not grant per
 
 The contributors built these desktop models and motions using visual references. Rights in the underlying characters and reference artwork remain separate from rights in the project’s own work. The [project notice](LICENSE) covers the original contributions. It does not authorize extracting character assets for other projects, selling merchandise, distributing copies or using anyone’s trademarks.
 
-For a credit correction or rights concern, contact the repository maintainers through [GitHub](https://github.com/Companions-coder/Fine-3D-Helper). Identify the file and the work concerned. Keep personal details and confidential documents out of public issues.
+For a credit correction or rights concern, contact the repository maintainers through [GitHub](https://github.com/Companions-coder/Desktop-Companions). Identify the file and the work concerned. Keep personal details and confidential documents out of public issues.
 
 ## Earlier Spider-Man models
 
